@@ -2,8 +2,8 @@ package com.society.entity;
 
 import java.util.List;
 
+import com.society.entityenum.BhkType;
 import com.society.entityenum.FlatStatus;
-import com.society.entityenum.ParkingType;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -27,6 +27,10 @@ public class Flat extends BaseEntity {
 
     @Column
     private Double areaSqft;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(name="bhk_type", nullable=false)
+    private BhkType bhkType;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

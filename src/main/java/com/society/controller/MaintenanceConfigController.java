@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.society.dto.GenerateMaintenanceResult;
 import com.society.dto.MaintenanceConfigDTO;
 import com.society.dto.MaintenanceResponseDTO;
 import com.society.service.MaintenanceConfigService;
@@ -43,8 +44,20 @@ public class MaintenanceConfigController {
             @RequestParam Integer billYear,
             HttpSession session) {
 
-        service.generateForMySociety(billMonth, billYear, session);
-        return ResponseEntity.ok("Generated maintenance for " + billMonth + "/" + billYear);
+        GenerateMaintenanceResult result = service.generateForMySociety(billMonth, billYear, session);
+
+        if (result.getOccupiedFlats() == 0) {
+            return ResponseEntity.ok("No OCCUPIED flats in society. Nothing generated.");
+        }
+
+        if (result.getCreated() == 0 && result.getAlreadyExists() > 0) {
+            return ResponseEntity.ok("Bills already generated for " + billMonth + "/" + billYear + ". Nothing new created.");
+        }
+
+        return ResponseEntity.ok(
+                "Generated " + result.getCreated() + " bills for " + billMonth + "/" + billYear +
+                " (Skipped " + result.getAlreadyExists() + " already existing)."
+        );
     }
 
     // 4) View generated bills month/year (society wise)

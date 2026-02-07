@@ -17,9 +17,12 @@ import com.society.entity.Flat;
 import com.society.entity.Maintenance;
 import com.society.entity.MaintenanceConfig;
 import com.society.entity.User;
+import com.society.entityenum.BhkType;
+import com.society.entityenum.CalcMode;
 import com.society.entityenum.FlatStatus;
 import com.society.entityenum.PaymentStatus;
 import com.society.repository.FlatRepository;
+import com.society.repository.MaintenanceBhkRateRepository;
 import com.society.repository.MaintenanceConfigRepository;
 import com.society.repository.MaintenanceRepository;
 import com.society.repository.UserRepository;
@@ -36,6 +39,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
     private final ModelMapper modelMapper;
     private final UserRepository userRepository;
 	private final MaintenanceConfigRepository configRepo;
+	private final MaintenanceBhkRateRepository bhkRateRepo;
 
 
     // ================= ADMIN =================
@@ -215,19 +219,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
                 .map(this::mapToDTO)
                 .orElse(null);
     }
-
-//    private MaintenanceResponseDTO convertToDTO(Maintenance m) {
-//        MaintenanceResponseDTO dto = new MaintenanceResponseDTO();
-//        dto.setMaintenanceId(m.getMaintenanceId());
-//        dto.setAmount(m.getAmount());
-//        dto.setDueDate(m.getDueDate());
-//        dto.setPaymentStatus(m.getPaymentStatus());
-//        dto.setTransactionId(m.getTransactionId());
-//        dto.setPaymentProof(m.getPaymentProof());
-//        return dto;
-//    }
     
-
     // Core generation logic (can be called by scheduler)
     @Transactional
     @Override
@@ -260,7 +252,16 @@ public class MaintenanceServiceImpl implements MaintenanceService {
             m.setBillMonth(billMonth);
             m.setBillYear(billYear);
 
-            double amount = (flat.getAreaSqft() == null ? 0.0 : flat.getAreaSqft()) * config.getRatePerSqft();
+            double amount;
+            if (config.getCalcMode() == CalcMode.PER_SQFT) {
+            	   amount = (flat.getAreaSqft() == null ? 0.0 : flat.getAreaSqft()) * config.getRatePerSqft();
+            	} else {
+            	   BhkType t = flat.getBhkType();
+            	   amount = bhkRateRepo.findBySociety_SocietyIdAndBhkType(societyId, t)
+            	            .orElseThrow(() -> new RuntimeException("BHK rate not set for " + t))
+            	            .getAmount();
+            }
+            
             m.setAmount(amount);
 
             m.setDueDate(dueDate);
@@ -270,9 +271,5 @@ public class MaintenanceServiceImpl implements MaintenanceService {
             maintenanceRepository.save(m);
         }
     }
-
-
-
-
 
 }

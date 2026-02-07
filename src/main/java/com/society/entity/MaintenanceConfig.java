@@ -3,8 +3,12 @@ package com.society.entity;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import com.society.entityenum.CalcMode;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -31,9 +35,6 @@ public class MaintenanceConfig extends BaseEntity {
     @JoinColumn(name = "society_id", nullable = false, unique = true)
     private Society society;
 
-    @Column(name = "rate_per_sqft", nullable = false)
-    private Double ratePerSqft = 3.0;
-
     @Column(name = "due_day", nullable = false)
     private Integer dueDay = 28;
 
@@ -42,4 +43,11 @@ public class MaintenanceConfig extends BaseEntity {
 
     @Column(name = "overdue_extra_amount", nullable = false)
     private Double overdueExtraAmount = 0.0;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(name="calc_mode", nullable=false)
+    private CalcMode calcMode = CalcMode.PER_SQFT;
+
+    @Column(name = "rate_per_sqft", nullable = false)
+    private Double ratePerSqft = 0.0;
 }
