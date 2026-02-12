@@ -13,7 +13,7 @@ public class RegisterRequestDTO {
     private String phone;
     private String password;
 
-    private Role role;        // ✅ enum, not String
+    private Role role;        
     private Integer societyId;
     private Integer flatId;
 }

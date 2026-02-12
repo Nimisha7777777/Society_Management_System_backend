@@ -50,12 +50,12 @@ public class AuthController {
     public ResponseEntity<String> logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if (session != null) {
-            session.invalidate(); // 🔴 THIS IS MANDATORY
+            session.invalidate(); // THIS IS TO LOGOUT USER
         }
         return ResponseEntity.ok("Logged out successfully");
     }
     
- // CHECK LOGGED IN USER (SESSION BASED)
+    // CHECK LOGGED IN USER (SESSION BASED)
     @GetMapping("/me")
     public ResponseEntity<LoginResponseDTO> getLoggedInUser(HttpSession session) {
 
@@ -70,19 +70,7 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
     
-// // AuthController.java
-//    @PostMapping("/forgot-password")
-//    public ResponseEntity<String> forgotPassword(@RequestBody ForgotPasswordRequestDTO request) {
-//        userService.forgotPassword(request.getEmail());
-//        return ResponseEntity.ok("Reset link sent (check console in this demo)");
-//    }
-//
-//    @PostMapping("/reset-password")
-//    public ResponseEntity<String> resetPassword(@RequestBody ResetPasswordRequestDTO request) {
-//        userService.resetPassword(request.getToken(), request.getNewPassword());
-//        return ResponseEntity.ok("Password updated successfully");
-//    }
-
+    
     @PostMapping("/forgot-password")
     public ResponseEntity<String> forgotPassword(@RequestBody ForgotPasswordRequestDTO request) {
         // Check if email exists
@@ -92,7 +80,6 @@ public class AuthController {
         }
 
         // For simplified flow, we skip sending email and just let frontend proceed
-        // You can optionally generate a temporary token if you want
 
         return ResponseEntity.ok("Email verified");
     }

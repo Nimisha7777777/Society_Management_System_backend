@@ -137,49 +137,17 @@ public class UserServiceImpl implements UserService {
 
 	    return userRepository.findById(userId)
 	            .orElseThrow(() -> new RuntimeException("Logged-in user not found"));
-	}
+	}	
 	
-	
-	@Override
-	public void forgotPassword(String email) {
-	    User user = userRepository.findByEmail(email)
-	                  .orElseThrow(() -> new RuntimeException("Email not found"));
-
-	    String token = UUID.randomUUID().toString();
-	    user.setResetToken(token);
-	    user.setTokenExpiry(LocalDateTime.now().plusHours(1)); // valid for 1 hour
-
-	    userRepository.save(user);
-
-	    // Simulate sending email: in real app, send email with token link
-	    System.out.println("Reset link: http://localhost:3000/reset-password?token=" + token);
-	}
-	
-	@Override
-	public void resetPassword(String token, String newPassword) {
-	    User user = userRepository.findByResetToken(token)
-	                  .orElseThrow(() -> new RuntimeException("Invalid token"));
-
-	    if (user.getTokenExpiry().isBefore(LocalDateTime.now())) {
-	        throw new RuntimeException("Token expired");
-	    }
-
-	    user.setPassword(passwordEncoder.encode(newPassword));
-	    user.setResetToken(null);
-	    user.setTokenExpiry(null);
-
-	    userRepository.save(user);
-	}
-	
-	
-	
-	// Actual which we are using for forgot password
+	// Forgot password
     // Find user by email
+    @Override
     public User getUserByEmail(String email) {
         return userRepository.findByEmail(email).orElse(null);
     }
 
     // Update password for a user
+    @Override
     public void updatePassword(User user, String newPassword) {
         String hashedPassword = passwordEncoder.encode(newPassword);
         user.setPassword(hashedPassword);

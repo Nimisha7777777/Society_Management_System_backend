@@ -20,10 +20,6 @@ public interface UserService {
     
     User getLoggedInUser(HttpSession session);
 
-	void forgotPassword(String email);
-
-	void resetPassword(String token, String newPassword);
-
 	User getUserByEmail(String email);
 
 	void updatePassword(User user, String newPassword); 

@@ -18,7 +18,7 @@ public class CorsConfig {
                         .allowedOrigins("http://localhost:5173")
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*")
-                        .allowCredentials(true); // 🔥 REQUIRED FOR SESSION
+                        .allowCredentials(true); // REQUIRED FOR SESSION
             }
         };
     }
