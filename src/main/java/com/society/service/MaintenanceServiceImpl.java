@@ -21,6 +21,7 @@ import com.society.entityenum.BhkType;
 import com.society.entityenum.CalcMode;
 import com.society.entityenum.FlatStatus;
 import com.society.entityenum.PaymentStatus;
+import com.society.entityenum.Role;
 import com.society.repository.FlatRepository;
 import com.society.repository.MaintenanceBhkRateRepository;
 import com.society.repository.MaintenanceConfigRepository;
@@ -49,6 +50,8 @@ public class MaintenanceServiceImpl implements MaintenanceService {
             HttpSession session) {
 
         User admin = getLoggedInUser(session);
+        
+        if (admin.getRole() != Role.ADMIN) throw new RuntimeException("FORBIDDEN");
 
         Flat flat = flatRepository
                 .findBySociety_SocietyIdAndTowerNameAndFlatNumber(
@@ -76,20 +79,34 @@ public class MaintenanceServiceImpl implements MaintenanceService {
     public List<MaintenanceResponseDTO> getAllMaintenance(HttpSession session) {
 
         User admin = getLoggedInUser(session);
+        
+        if (admin.getRole() != Role.ADMIN) throw new RuntimeException("FORBIDDEN");
+        
+        Integer societyId = admin.getSociety().getSocietyId();
 
-        return maintenanceRepository.findAll()
+        return maintenanceRepository
+                .findByFlat_Society_SocietyIdOrderByDueDateDesc(societyId)
                 .stream()
-                .filter(m -> m.getFlat().getSociety().getSocietyId()
-                        .equals(admin.getSociety().getSocietyId()))
                 .map(this::mapToDTO)
                 .toList();
     }
 
     @Override
-    public MaintenanceResponseDTO approvePayment(Integer id) {
+    public MaintenanceResponseDTO approvePayment(Integer id, HttpSession session) {
+    	
+        User admin = getLoggedInUser(session);
+        
+        if (admin.getRole() != Role.ADMIN) throw new RuntimeException("FORBIDDEN");
 
-        Maintenance m = maintenanceRepository.findById(id)
+        Integer societyId = admin.getSociety().getSocietyId();
+
+        Maintenance m = maintenanceRepository
+                .findByMaintenanceIdAndFlat_Society_SocietyId(id, societyId)
                 .orElseThrow(() -> new RuntimeException("Maintenance not found"));
+        
+        if (m.getPaymentStatus() != PaymentStatus.APPROVAL_PENDING) {
+            throw new RuntimeException("Only approval pending payments can be approved");
+        }
 
         m.setPaymentStatus(PaymentStatus.PAID);
         m.setPaymentDate(LocalDate.now());
@@ -98,10 +115,21 @@ public class MaintenanceServiceImpl implements MaintenanceService {
     }
 
     @Override
-    public MaintenanceResponseDTO rejectPayment(Integer id) {
+    public MaintenanceResponseDTO rejectPayment(Integer id, HttpSession session) {
+    	
+        User admin = getLoggedInUser(session);
+        
+        if (admin.getRole() != Role.ADMIN) throw new RuntimeException("FORBIDDEN");
 
-        Maintenance m = maintenanceRepository.findById(id)
+        Integer societyId = admin.getSociety().getSocietyId();
+
+        Maintenance m = maintenanceRepository
+                .findByMaintenanceIdAndFlat_Society_SocietyId(id, societyId)
                 .orElseThrow(() -> new RuntimeException("Maintenance not found"));
+
+        if (m.getPaymentStatus() != PaymentStatus.APPROVAL_PENDING) {
+            throw new RuntimeException("Only approval-pending payments can be rejected");
+        }
 
         m.setPaymentStatus(PaymentStatus.REJECTED);
 
@@ -115,9 +143,16 @@ public class MaintenanceServiceImpl implements MaintenanceService {
             HttpSession session) {
 
         User admin = getLoggedInUser(session);
-
-        Maintenance m = maintenanceRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Maintenance not found"));
+        
+        if (admin.getRole() != Role.ADMIN) throw new RuntimeException("FORBIDDEN");
+        
+        Maintenance m = maintenanceRepository
+        		   .findByMaintenanceIdAndFlat_Society_SocietyId(id, admin.getSociety().getSocietyId())
+        		   .orElseThrow(() -> new RuntimeException("Maintenance not found"));
+        
+        if (m.getPaymentStatus() != PaymentStatus.PENDING) {
+            throw new RuntimeException("Only pending maintenance can be edited");
+        }
 
         Flat flat = flatRepository
                 .findBySociety_SocietyIdAndTowerNameAndFlatNumber(
@@ -132,7 +167,7 @@ public class MaintenanceServiceImpl implements MaintenanceService {
         m.setDueDate(dto.getDueDate());
         m.setOverDueDate(dto.getOverDueDate());
         //needed after automation
-        LocalDate due = dto.getDueDate(); // or dto.getDueDate()
+        LocalDate due = dto.getDueDate(); 
         m.setBillMonth(due.getMonthValue());
         m.setBillYear(due.getYear());
 
@@ -140,13 +175,24 @@ public class MaintenanceServiceImpl implements MaintenanceService {
     }
 
     @Override
-    public void deleteMaintenance(Integer id) {
+    public void deleteMaintenance(Integer id, HttpSession session) {
+    	
+        User admin = getLoggedInUser(session);
+        
+        if (admin.getRole() != Role.ADMIN) throw new RuntimeException("FORBIDDEN");
 
-        if (!maintenanceRepository.existsById(id)) {
-            throw new RuntimeException("Maintenance not found");
+        Maintenance m = maintenanceRepository
+                .findByMaintenanceIdAndFlat_Society_SocietyId(
+                        id,
+                        admin.getSociety().getSocietyId()
+                )
+                .orElseThrow(() -> new RuntimeException("Maintenance not found"));
+
+        if (m.getPaymentStatus() != PaymentStatus.PENDING) {
+            throw new RuntimeException("Cannot delete paid or approval pending maintenance");
         }
 
-        maintenanceRepository.deleteById(id);
+        maintenanceRepository.delete(m);
     }
 
     // ================= RESIDENT =================

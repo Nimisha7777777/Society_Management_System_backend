@@ -20,9 +20,9 @@ public interface MaintenanceService {
 
     List<MaintenanceResponseDTO> getMaintenanceByFlat(Integer flatId);
 
-    MaintenanceResponseDTO approvePayment(Integer id);
+    MaintenanceResponseDTO approvePayment(Integer id, HttpSession session);
 
-    MaintenanceResponseDTO rejectPayment(Integer id);
+    MaintenanceResponseDTO rejectPayment(Integer id, HttpSession session);
 
     MaintenanceResponseDTO updateMaintenance(
             Integer id,
@@ -30,7 +30,7 @@ public interface MaintenanceService {
             HttpSession session
     );
 
-    void deleteMaintenance(Integer id);
+    void deleteMaintenance(Integer id, HttpSession session);
 
     void uploadPaymentProof(
             Integer id,

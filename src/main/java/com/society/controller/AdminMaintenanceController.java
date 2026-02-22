@@ -40,19 +40,19 @@ public class AdminMaintenanceController {
 
     @PutMapping("/{id}/approve")
     public ResponseEntity<MaintenanceResponseDTO> approve(
-            @PathVariable Integer id) {
+            @PathVariable Integer id, HttpSession session) {
 
         return ResponseEntity.ok(
-                maintenanceService.approvePayment(id)
+                maintenanceService.approvePayment(id, session)
         );
     }
 
     @PutMapping("/{id}/reject")
     public ResponseEntity<MaintenanceResponseDTO> reject(
-            @PathVariable Integer id) {
+            @PathVariable Integer id, HttpSession session) {
 
         return ResponseEntity.ok(
-                maintenanceService.rejectPayment(id)
+                maintenanceService.rejectPayment(id, session)
         );
     }
 
@@ -68,9 +68,9 @@ public class AdminMaintenanceController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id, HttpSession session) {
 
-        maintenanceService.deleteMaintenance(id);
+        maintenanceService.deleteMaintenance(id, session);
         return ResponseEntity.noContent().build();
     }
     

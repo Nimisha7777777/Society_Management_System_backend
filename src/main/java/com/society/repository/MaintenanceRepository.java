@@ -28,6 +28,8 @@ public interface MaintenanceRepository extends JpaRepository<Maintenance, Intege
     List<Maintenance> findByFlat_Society_SocietyIdAndBillMonthAndBillYearOrderByDueDateDesc(
             Integer societyId, Integer billMonth, Integer billYear
     );
+    
+    List<Maintenance> findByFlat_Society_SocietyIdOrderByDueDateDesc(Integer societyId);
 
     List<Maintenance> findByFlat_FlatIdOrderByDueDateDesc(Integer flatId);
 
